@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>請求書発行システム - ダッシュボード</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- サイドバー -->
+    <aside id="sidebar" class="sidebar absolute md:relative z-20 flex-shrink-0 w-64 bg-white border-r border-gray-200 shadow-lg md:shadow-none h-full overflow-y-auto md:transform-none">
+        <div class="p-4">
+            <div class="flex items-center space-x-2 p-2">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <span class="text-xl font-bold text-gray-800">請求書システム</span>
+            </div>
+            
+            <!-- 個人/法人 切り替え -->
+            <div class="mt-4 p-2 bg-gray-100 rounded-lg">
+                <div class="text-sm font-medium text-gray-500 mb-2">現在の事業者</div>
+                <div class="flex items-center justify-center space-x-1 p-1 bg-white rounded-md shadow-sm">
+                    <button id="btn-personal" class="flex-1 text-sm py-1 px-2 rounded-md bg-blue-600 text-white shadow">
+                        個人事業主
+                    </button>
+                    <button id="btn-corporate" class="flex-1 text-sm py-1 px-2 rounded-md text-gray-600">
+                        法人
+                    </button>
+                </div>
+            </div>
+
+            <nav class="mt-6">
+                <a href="#dashboard" class="nav-link active flex items-center px-3 py-3 text-sm font-medium text-white bg-blue-600 rounded-lg">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    ダッシュボード
+                </a>
+                <a href="#invoice-list" class="nav-link mt-2 flex items-center px-3 py-3 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    請求書一覧
+                </a>
+                <a href="#customers" class="nav-link mt-2 flex items-center px-3 py-3 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    顧客管理
+                </a>
+                <a href="#sales-ledger" class="nav-link mt-2 flex items-center px-3 py-3 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 4v12l-4-2-4 2V4M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    売上台帳
+                </a>
+                
+                <a href="#settings" class="nav-link mt-2 flex items-center px-3 py-3 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    設定
+                </a>
+
+                <!-- (注: 開発用にプレビューへのリンクも残していますが、非表示にしています) -->
+                <a href="#invoice-preview" class="nav-link mt-2 flex items-center px-3 py-3 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg hidden">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    請求書プレビュー (デモ)
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- メインコンテンツ -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- トップバー -->
+        <header class="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
+            <button id="menu-toggle" class="md:hidden text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            
+            <h1 id="main-header-title" class="text-xl font-semibold text-gray-800 hidden md:block">ダッシュボード</h1>
+
+            <div class="flex items-center space-x-4">
+                <button id="create-new-button" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    新規作成
+                </button>
+                
+                <!-- 通知ボタン & ドロップダウン -->
+                <div class="relative">
+                    <button id="notification-button" class="relative text-gray-500 focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                        <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+                    <!-- 通知ドロップダウン本体 -->
+                    <div id="notification-dropdown" class="absolute right-0 mt-2 w-72 bg-white rounded-lg shadow-xl overflow-hidden border border-gray-100 z-30 hidden">
+                        <div class="p-4 font-semibold text-sm text-gray-700 border-b">通知</div>
+                        <div class="p-4 text-sm text-gray-600 hover:bg-gray-50">
+                            <p class="font-medium">株式会社ダミー商事への請求書 (INV-0012) が <span class="text-red-600">期限超過</span> です。</p>
+                            <p class="text-xs text-gray-400 mt-1">1日前</p>
+                        </div>
+                        <div class="p-4 text-sm text-gray-600 hover:bg-gray-50">
+                            <p>アップデート (v1.1) がリリースされました。</p>
+                            <p class="text-xs text-gray-400 mt-1">3日前</p>
+                        </div>
+                        <a href="#" class="block text-center text-sm py-3 bg-gray-50 text-blue-600 hover:bg-gray-100">全ての通知を表示</a>
+                    </div>
+                </div>
+
+                <!-- ユーザーアイコン & ドロップダウン -->
+                <div class="relative">
+                    <button id="user-button" class="focus:outline-none">
+                        <img class="w-9 h-9 rounded-full object-cover" src="https://placehold.co/100x100/E2E8F0/A0AEC0?text=User" alt="User Avatar">
+                    </button>
+                    <!-- ユーザードロップダウン本体 -->
+                    <div id="user-dropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl overflow-hidden border border-gray-100 z-30 hidden">
+                        <div class="p-4 border-b">
+                            <p class="text-sm font-medium text-gray-800">サンプル 太郎</p>
+                            <p class="text-xs text-gray-500">user@example.com</p>
+                        </div>
+                        <a href="#settings" class="dropdown-item block px-4 py-3 text-sm text-gray-700 hover:bg-gray-100">アカウント設定</a>
+                        <a href="#" class="block px-4 py-3 text-sm text-red-600 hover:bg-gray-100">ログアウト</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- コンテンツエリア -->
+        <main class="flex-1 overflow-y-auto p-6 md:p-8">
+
+            <!-- (各ページのコンテンツ ... 変更なし) -->
+
+            <!-- ダッシュボード -->
+            <div id="dashboard" class="page-content">
+                <!-- サマリーカード -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between"><span class="text-sm font-medium text-gray-500">今月の売上 (税込)</span><svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.105 0 2 .895 2 2s-.895 2-2 2-2-.895-2-2 .895-2 2 2zm0 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.105 0 2 .895 2 2s-.895 2-2 2-2-.895-2-2 .895-2 2 2z"></path></svg></div>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">¥825,000</p><p class="text-sm text-green-600 mt-2">+15.2% (前月比)</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between"><span class="text-sm font-medium text-gray-500">未入金額 (今月発行分)</span><svg class="w-5 h-5 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">¥165,000</p><p class="text-sm text-gray-500 mt-2">2件</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between"><span class="text-sm font-medium text-gray-500">発行済請求書 (今月)</span><svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></div>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">5<span class="text-lg ml-1">件</span></p><p class="text-sm text-gray-500 mt-2">合計 ¥825,000</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between"><span class="text-sm font-medium text-gray-500">アクティブな顧客</span><svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg></div>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">12<span class="text-lg ml-1">社</span></p><p class="text-sm text-green-600 mt-2">+1 新規 (今月)</p>
+                    </div>
+                </div>
+                <!-- 最近作成した請求書 -->
+                <div class="mt-8 bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+                    <h2 class="text-lg font-semibold text-gray-800 p-6 border-b border-gray-200">最近作成した請求書</h2>
+                    <div class="overflow-x-auto"><table class="w-full min-w-max"><thead><tr class="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50"><th class="px-6 py-3">請求番号</th><th class="px-6 py-3">請求先</th><th class="px-6 py-3">発行日</th><th class="px-6 py-3">金額 (税込)</th><th class="px-6 py-3">ステータス</th><th class="px-6 py-3">アクション</th></tr></thead><tbody class="text-sm text-gray-700"><tr class="border-b border-gray-200 hover:bg-gray-50"><td class="px-6 py-4">INV-0012</td><td class="px-6 py-4 font-medium">株式会社ダミー商事</td><td class="px-6 py-4">2025-10-25</td><td class="px-6 py-4">¥165,000</td><td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">入金待ち</span></td><td class="px-6 py-4 space-x-2"><button class="text-blue-600 hover:text-blue-800">プレビュー</button><button class="text-gray-500 hover:text-gray-700">PDF</button></td></tr><tr class="border-b border-gray-200 hover:bg-gray-50"><td class="px-6 py-4">INV-0011</td><td class="px-6 py-4 font-medium">サンプルデザイン合同会社</td><td class="px-6 py-4">2025-10-20</td><td class="px-6 py-4">¥330,000</td><td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">入金済み</span></td><td class="px-6 py-4 space-x-2"><button class="text-blue-600 hover:text-blue-800">プレビュー</button><button class="text-gray-500 hover:text-gray-700">PDF</button></td></tr><tr class="border-b border-gray-200 hover:bg-gray-50"><td class="px-6 py-4">INV-0010</td><td class="px-6 py-4 font-medium">個人事業主 テスト様</td><td class="px-6 py-4">2025-10-15</td><td class="px-6 py-4">¥33,000</td><td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">入金済み</span></td><td class="px-6 py-4 space-x-2"><button class="text-blue-600 hover:text-blue-800">プレビュー</button><button class="text-gray-500 hover:text-gray-700">PDF</button></td></tr></tbody></table></div>
+                </div>
+            </div>
+
+            <!-- 請求書一覧 -->
+            <div id="invoice-list" class="page-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-xl font-semibold text-gray-800">請求書一覧</h1>
+                    <div class="flex space-x-2">
+                        <input type="text" placeholder="請求先名で検索..." class="px-3 py-1.5 rounded-lg text-sm border border-gray-300 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        <button class="bg-white text-gray-700 px-3 py-1.5 rounded-lg text-sm border border-gray-300 shadow-sm hover:bg-gray-50">
+                            フィルター
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-max">
+                            <thead>
+                                <tr class="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
+                                    <th class="px-6 py-3">請求番号</th>
+                                    <th class="px-6 py-3">請求先</th>
+                                    <th class="px-6 py-3">発行日</th>
+                                    <th class="px-6 py-3">支払期限</th>
+                                    <th class="px-6 py-3">金額 (税込)</th>
+                                    <th class="px-6 py-3">ステータス</th>
+                                    <th class="px-6 py-3">アクション</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm text-gray-700">
+                                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                    <td class="px-6 py-4">INV-0012</td>
+                                    <td class="px-6 py-4 font-medium">株式会社ダミー商事</td>
+                                    <td class="px-6 py-4">2025-10-25</td>
+                                    <td class="px-6 py-4">2025-11-30</td>
+                                    <td class="px-6 py-4">¥165,000</td>
+                                    <td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">入金待ち</span></td>
+                                    <td class="px-6 py-4 space-x-2"><button class="text-blue-600 hover:text-blue-800">編集</button><button class="text-gray-500 hover:text-gray-700">PDF</button></td>
+                                </tr>
+                                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                    <td class="px-6 py-4">INV-0011</td>
+                                    <td class="px-6 py-4 font-medium">サンプルデザイン合同会社</td>
+                                    <td class="px-6 py-4">2025-10-20</td>
+                                    <td class="px-6 py-4">2025-11-30</td>
+                                    <td class="px-6 py-4">¥330,000</td>
+                                    <td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">入金済み</span></td>
+                                    <td class="px-6 py-4 space-x-2"><button class="text-blue-600 hover:text-blue-800">編集</button><button class="text-gray-500 hover:text-gray-700">PDF</button></td>
+                                </tr>
+                                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                    <td class="px-6 py-4">INV-0010</td>
+                                    <td class="px-6 py-4 font-medium">個人事業主 テスト様</td>
+                                    <td class="px-6 py-4">2025-10-15</td>
+                                    <td class="px-6 py-4">2025-10-31</td>
+                                    <td class="px-6 py-4">¥33,000</td>
+                                    <td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">入金済み</span></td>
+                                    <td class="px-6 py-4 space-x-2"><button class="text-blue-600 hover:text-blue-800">編集</button><button class="text-gray-500 hover:text-gray-700">PDF</button></td>
+                                </tr>
+                                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                    <td class="px-6 py-4">INV-0009</td>
+                                    <td class="px-6 py-4 font-medium">株式会社ダミー商事</td>
+                                    <td class="px-6 py-4">2025-09-25</td>
+                                    <td class="px-6 py-4">2025-10-31</td>
+                                    <td class="px-6 py-4">¥110,000</td>
+                                    <td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">入金済み</span></td>
+                                    <td class="px-6 py-4 space-x-2"><button class="text-blue-600 hover:text-blue-800">編集</button><button class="text-gray-500 hover:text-gray-700">PDF</button></td>
+                                </tr>
+                                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                    <td class="px-6 py-4">INV-0008</td>
+                                    <td class="px-6 py-4 font-medium">新規クライアントA</td>
+                                    <td class="px-6 py-4">2025-09-20</td>
+                                    <td class="px-6 py-4">2025-10-31</td>
+                                    <td class="px-6 py-4">¥55,000</td>
+                                    <td class="px-6 py-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">期限超過</span></td>
+                                    <td class="px-6 py-4 space-x-2"><button class="text-blue-600 hover:text-blue-800">編集</button><button class="text-gray-500 hover:text-gray-700">PDF</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- ページネーション -->
+                    <div class="p-4 flex justify-between items-center text-sm text-gray-600">
+                        <div>
+                            <span>全 <span class="font-medium">25</span> 件中 <span class="font-medium">1-5</span> 件を表示</span>
+                        </div>
+                        <div class="flex space-x-1">
+                            <button class="px-3 py-1 rounded-md border border-gray-300 hover:bg-gray-100 disabled:opacity-50" disabled>&lt; 前へ</button>
+                            <button class="px-3 py-1 rounded-md border border-gray-300 hover:bg-gray-100">次へ &gt;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 顧客管理 -->
+            <div id="customers" class="page-content hidden">
+                <div class="flex justify-between items-center mb-6"><h1 class="text-xl font-semibold text-gray-800">顧客管理</h1><button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-md hover:bg-blue-700 flex items-center"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>新規顧客を登録</button></div>
+                <div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full min-w-max"><thead><tr class="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50"><th class="px-6 py-3">顧客名</th><th class="px-6 py-3">担当者名</th><th class="px-6 py-3">電話番号</th><th class="px-6 py-3">メールアドレス</th><th class="px-6 py-3">アクション</th></tr></thead><tbody class="text-sm text-gray-700"><tr class="border-b border-gray-200 hover:bg-gray-50"><td class="px-6 py-4 font-medium">株式会社ダミー商事</td><td class="px-6 py-4">田中 太郎</td><td class="px-6 py-4">03-1234-5678</td><td class="px-6 py-4">tanaka@dummy-corp.com</td><td class="px-6 py-4"><button class="text-blue-600 hover:text-blue-800">編集</button></td></tr><tr class="border-b border-gray-200 hover:bg-gray-50"><td class="px-6 py-4 font-medium">サンプルデザイン合同会社</td><td class="px-6 py-4">鈴木 花子</td><td class="px-6 py-4">090-9876-5432</td><td class="px-6 py-4">suzuki@sample-design.jp</td><td class="px-6 py-4"><button class="text-blue-600 hover:text-blue-800">編集</button></td></tr></tbody></table></div></div>
+            </div>
+            
+            <!-- 売上台帳 -->
+            <div id="sales-ledger" class="page-content hidden">
+                <div class="flex justify-between items-center mb-6"><h1 class="text-xl font-semibold text-gray-800">売上台帳 (2025年10月)</h1><div class="flex space-x-2"><button class="bg-white text-gray-700 px-3 py-1.5 rounded-lg text-sm border border-gray-300 shadow-sm hover:bg-gray-50">月を選択</button><button class="bg-white text-gray-700 px-3 py-1.5 rounded-lg text-sm border border-gray-300 shadow-sm hover:bg-gray-50 flex items-center"><svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>CSVエクスポート</button></div></div>
+                <div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden"><div class="overflow-x-auto"><table class="w-full min-w-max"><thead><tr class="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50"><th class="px-6 py-3">日付</th><th class="px-6 py-3">勘定科目</th><th class="px-6 py-3">摘要 (請求先 - 品目)</th><th class="px-6 py-3">売上 (税抜)</th><th class="px-6 py-3">消費税</th><th class="px-6 py-3">合計金額</th><th class="px-6 py-3">ステータス</th></tr></thead><tbody class="text-sm text-gray-700"><tr class="border-b border-gray-200 hover:bg-gray-50"><td class="px-6 py-4">2025-10-25</td><td class="px-6 py-4">売上</td><td class="px-6 py-4">株式会社ダミー商事 - コンサルティング料</td><td class="px-6 py-4">¥150,000</td><td class="px-6 py-4">¥15,000</td><td class="px-6 py-4 font-medium">¥165,000</td><td class="px-6 py-4"><span class="text-yellow-800">未入金</span></td></tr><tr class="border-b border-gray-200 hover:bg-gray-50"><td class="px-6 py-4">2025-10-20</td><td class="px-6 py-4">売上</td><td class="px-6 py-4">サンプルデザイン合同会社 - Webサイト制作費</td><td class="px-6 py-4">¥300,000</td><td class="px-6 py-4">¥30,000</td><td class="px-6 py-4 font-medium">¥330,000</td><td class="px-6 py-4"><span class="text-green-800">入金済</span></td></tr><tr class="border-b border-gray-200 hover:bg-gray-50"><td class="px-6 py-4">2025-10-15</td><td class="px-6 py-4">売上</td><td class="px-6 py-4">個人事業主 テスト様 - ロゴデザイン</td><td class="px-6 py-4">¥30,000</td><td class="px-6 py-4">¥3,000</td><td class="px-6 py-4 font-medium">¥33,000</td><td class="px-6 py-4"><span class="text-green-800">入金済</span></td></tr></tbody></table></div></div>
+            </div>
+
+            <!-- 設定ページ -->
+            <div id="settings" class="page-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-xl font-semibold text-gray-800">設定</h1>
+                    <button class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium shadow-md hover:bg-blue-700 flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                        保存する
+                    </button>
+                </div>
+
+                <!-- 事業者情報フォーム -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+                    <h2 class="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-4">事業者情報</h2>
+                    
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                        <div>
+                            <label class="font-medium text-gray-700">事業者タイプ</label>
+                            <div class="mt-2 flex items-center justify-center space-x-1 p-1 bg-gray-100 rounded-md shadow-sm">
+                                <button class="flex-1 py-1.5 px-3 rounded-md bg-blue-600 text-white shadow">
+                                    個人事業主
+                                </button>
+                                <button class="flex-1 py-1.5 px-3 rounded-md text-gray-600">
+                                    法人
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="company-name" class="font-medium text-gray-700">法人名 / 屋号</label>
+                            <input type="text" id="company-name" value="株式会社サンプル" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="company-owner" class="font-medium text-gray-700">代表者名 / 氏名</label>
+                            <input type="text" id="company-owner" value="サンプル 太郎" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="company-reg-num" class="font-medium text-gray-700">登録番号 (インボイス)</label>
+                            <input type="text" id="company-reg-num" value="T1234567890123" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="company-zip" class="font-medium text-gray-700">郵便番号</label>
+                            <input type="text" id="company-zip" value="160-0023" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="company-address" class="font-medium text-gray-700">住所</label>
+                            <input type="text" id="company-address" value="東京都新宿区西新宿2-8-1" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="company-tel" class="font-medium text-gray-700">電話番号</label>
+                            <input type="text" id="company-tel" value="03-9876-5432" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 振込先情報フォーム -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 mt-8">
+                    <h2 class="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-4">振込先口座情報</h2>
+                    
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                        <div>
+                            <label for="bank-name" class="font-medium text-gray-700">金融機関名</label>
+                            <input type="text" id="bank-name" value="ダミー銀行" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="bank-branch" class="font-medium text-gray-700">支店名</label>
+                            <input type="text" id="bank-branch" value="新宿支店" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="font-medium text-gray-700">口座種別</label>
+                            <select class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white">
+                                <option>普通</option>
+                                <option>当座</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="bank-account-num" class="font-medium text-gray-700">口座番号</label>
+                            <input type="text" id="bank-account-num" value="1234567" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="bank-account-name" class="font-medium text-gray-700">口座名義 (カナ)</label>
+                            <input type="text" id="bank-account-name" value="カ）サンプル" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 請求書プレビュー (デモ用) -->
+            <div id="invoice-preview" class="page-content hidden">
+                <div class="mb-6 p-4 bg-white rounded-lg shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                    <div class="flex items-center p-1 bg-gray-100 rounded-lg"><button id="btn-invoice" class="text-sm font-medium px-6 py-1.5 rounded-md bg-white text-blue-600 shadow-sm">請求書</button><button id="btn-receipt" class="text-sm font-medium px-6 py-1.5 rounded-md text-gray-600">領収書</button></div>
+                    <h1 id="document-title" class="text-xl font-semibold text-gray-800 order-first md:order-none">請求書 (INV-0012)</h1>
+                    <button class="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-md hover:bg-red-700 flex items-center w-full md:w-auto justify-center"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>A4 PDF エクスポート</button>
+                </div>
+                
+                <div class="a4-preview bg-white p-10 md:p-12 text-gray-800 overflow-y-auto">
+                    <!-- ... プレビュー内容 ... -->
+                </div>
+            </div>
+
+            <!-- ★★★ 変更点: 新規作成フォームページを追加 ★★★ -->
+
+            <!-- 顧客 新規登録フォーム -->
+            <div id="customer-create-form" class="page-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-xl font-semibold text-gray-800">新規顧客を登録</h1>
+                    <button class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium shadow-md hover:bg-blue-700 flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                        登録する
+                    </button>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                        <div>
+                            <label for="new-customer-name" class="font-medium text-gray-700">顧客名 (会社名 / 氏名)</label>
+                            <input type="text" id="new-customer-name" placeholder="株式会社ダミー商事" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="new-customer-contact" class="font-medium text-gray-700">担当者名 (敬称略)</label>
+                            <input type="text" id="new-customer-contact" placeholder="田中 太郎" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="new-customer-zip" class="font-medium text-gray-700">郵便番号</label>
+                            <input type="text" id="new-customer-zip" placeholder="100-0001" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="new-customer-address" class="font-medium text-gray-700">住所</label>
+                            <input type="text" id="new-customer-address" placeholder="東京都千代田区千代田1-1-1" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="new-customer-tel" class="font-medium text-gray-700">電話番号</label>
+                            <input type="text" id="new-customer-tel" placeholder="03-1234-5678" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="new-customer-email" class="font-medium text-gray-700">メールアドレス</label>
+                            <input type="email" id="new-customer-email" placeholder="tanaka@dummy-corp.com" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 請求書 新規作成フォーム -->
+            <div id="invoice-create-form" class="page-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-xl font-semibold text-gray-800">請求書 新規作成</h1>
+                    <div class="flex space-x-2">
+                        <button class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 shadow-sm hover:bg-gray-200">
+                            下書き保存
+                        </button>
+                        <button class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium shadow-md hover:bg-blue-700 flex items-center">
+                            プレビューへ進む
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 請求書フォーム本体 -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 text-sm">
+                    <!-- 請求先・発行日など -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="invoice-customer" class="font-medium text-gray-700">請求先</label>
+                            <select id="invoice-customer" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white">
+                                <option>顧客を選択してください</option>
+                                <option selected>株式会社ダミー商事</option>
+                                <option>サンプルデザイン合同会社</option>
+                                <option>個人事業主 テスト様</option>
+                            </select>
+                            <a href="#customer-create-form" class="modal-link text-xs text-blue-600 hover:underline mt-1 inline-block">+ 新規顧客を登録する</a>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="invoice-issue-date" class="font-medium text-gray-700">発行日</label>
+                                <input type="date" id="invoice-issue-date" value="2025-10-28" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="invoice-due-date" class="font-medium text-gray-700">支払期限</label>
+                                <input type="date" id="invoice-due-date" value="2025-11-30" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+                     <!-- 件名 -->
+                    <div class="mt-6">
+                        <label for="invoice-subject" class="font-medium text-gray-700">件名</label>
+                        <input type="text" id="invoice-subject" placeholder="例: 2025年10月分 コンサルティング料" class="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                </div>
+                
+                <!-- 品目テーブル -->
+                <div class="bg-white rounded-lg shadow-sm border border-gray-100 mt-8 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-max text-sm">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="p-3 text-left font-semibold text-gray-600 w-1/2">品目</th>
+                                    <th class="p-3 text-left font-semibold text-gray-600">単価</th>
+                                    <th class="p-3 text-left font-semibold text-gray-600">数量</th>
+                                    <th class="p-3 text-left font-semibold text-gray-600">金額 (税抜)</th>
+                                    <th class="p-3 text-center font-semibold text-gray-600"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b">
+                                    <td class="p-2"><input type="text" placeholder="品目を入力" class="w-full p-2 border border-gray-200 rounded-md"></td>
+                                    <td class="p-2"><input type="number" placeholder="10000" class="w-full p-2 border border-gray-200 rounded-md"></td>
+                                    <td class="p-2"><input type="number" value="1" class="w-20 p-2 border border-gray-200 rounded-md"></td>
+                                    <td class="p-2"><input type="text" placeholder="10,000" class="w-full p-2 bg-gray-50 border border-gray-200 rounded-md" readonly></td>
+                                    <td class="p-2 text-center"><button class="text-gray-400 hover:text-red-500 text-xl">&times;</button></td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="p-2"><input type="text" placeholder="品目を入力" class="w-full p-2 border border-gray-200 rounded-md"></td>
+                                    <td class="p-2"><input type="number" placeholder="0" class="w-full p-2 border border-gray-200 rounded-md"></td>
+                                    <td class="p-2"><input type="number" value="1" class="w-20 p-2 border border-gray-200 rounded-md"></td>
+                                    <td class="p-2"><input type="text" placeholder="0" class="w-full p-2 bg-gray-50 border border-gray-200 rounded-md" readonly></td>
+                                    <td class="p-2 text-center"><button class="text-gray-400 hover:text-red-500 text-xl">&times;</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="text-sm text-blue-600 font-medium p-3 hover:bg-gray-50 w-full text-left">+ 行を追加する</button>
+                </div>
+                
+                <!-- 合計・備考欄 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+                    <div>
+                        <label for="invoice-notes" class="font-medium text-gray-700 text-sm">備考</label>
+                        <textarea id="invoice-notes" rows="4" class="mt-2 w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 text-sm" placeholder="お振込手数料は貴社にてご負担願います。"></textarea>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex justify-between items-center py-2 border-b">
+                            <span class="font-medium text-gray-700">小計 (税抜)</span>
+                            <span class="font-medium text-gray-800">¥10,000</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b">
+                            <span class="font-medium text-gray-700">消費税 (10%)</span>
+                            <span class="font-medium text-gray-800">¥1,000</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-3 mt-2">
+                            <span class="font-semibold text-lg text-gray-800">合計金額</span>
+                            <span class="font-bold text-xl text-gray-900">¥11,000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ★★★ ここまで ★★★ -->
+
+        </main>
+    </div>
+
+    <!-- モバイル用オーバーレイ -->
+    <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 z-10 hidden md:hidden"></div>
+
+    <!-- 新規作成モーダル -->
+    <div id="create-new-modal" class="fixed inset-0 z-40 flex items-center justify-center hidden">
+        <!-- モーダル背景 -->
+        <div id="modal-overlay" class="absolute inset-0 bg-black bg-opacity-60"></div>
+        
+        <!-- モーダル本体 -->
+        <div class="relative bg-white w-full max-w-lg p-6 rounded-lg shadow-xl m-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-semibold text-gray-800">新規作成</h3>
+                <button id="modal-close-button" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- ★★★ 変更点: リンク先を変更 ★★★ -->
+                <a href="#invoice-create-form" class="modal-link p-6 bg-blue-50 hover:bg-blue-100 rounded-lg text-center text-blue-800">
+                    <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <p class="mt-2 font-semibold">請求書を作成</p>
+                </a>
+                <a href="#customer-create-form" class="modal-link p-6 bg-indigo-50 hover:bg-indigo-100 rounded-lg text-center text-indigo-800">
+                    <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <p class="mt-2 font-semibold">顧客を登録</p>
+                </a>
+                <!-- ★★★ ここまで ★★★ -->
+
+            </div>
+        </div>
+    </div>
+
+
+    <script src="main.js"></script>
+
+</body>
+</html>
+

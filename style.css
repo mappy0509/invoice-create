@@ -1,0 +1,30 @@
+/* 基本のフォント設定 */
+body {
+    font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    background-color: #f8fafc; /* cool-gray-50 */
+}
+
+/* サイドバーのトランジション（開閉アニメーション） */
+.sidebar {
+    transition: transform 0.3s ease-in-out;
+}
+
+/* 768px以下の画面サイズ（モバイル）でのサイドバースタイル */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%); /* 初期状態では画面外に隠す */
+    }
+    .sidebar.open {
+        transform: translateX(0); /* openクラスが付与されたら表示 */
+    }
+}
+
+/* 請求書プレビュー用のA4アスペクト比コンテナ */
+.a4-preview {
+    width: 100%;
+    max-width: 800px; /* PCでの最大幅 */
+    aspect-ratio: 1 / 1.414; /* A4比率 */
+    margin: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+}
